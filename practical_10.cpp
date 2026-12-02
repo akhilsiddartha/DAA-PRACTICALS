@@ -2,68 +2,84 @@
 #include <algorithm>
 using namespace std;
 
+// Structure to store edge details
 struct Edge
 {
-    int u, v, w;
+    int u, v, weight;
 };
-
-bool compare(Edge a, Edge b)
-{
-    return a.w < b.w;
-}
 
 int parent[10];
 
+// Find the parent (root) of a vertex
 int find(int x)
 {
     if (parent[x] == x)
         return x;
+
     return find(parent[x]);
+}
+
+// Combine two sets
+void unite(int a, int b)
+{
+    int rootA = find(a);
+    int rootB = find(b);
+
+    parent[rootB] = rootA;  // Connect both sets
 }
 
 int main()
 {
-    int n, e;
+    int n = 4;  // Number of vertices
+    int e = 5;  // Number of edges
 
-    cout << "Enter number of vertices: ";
-    cin >> n;
+    // Store edges with their weights
+    Edge edges[5] = {
+        {0, 1, 10},
+        {0, 2, 6},
+        {0, 3, 5},
+        {1, 3, 15},
+        {2, 3, 4}
+    };
 
-    cout << "Enter number of edges: ";
-    cin >> e;
+    // Sort all edges in increasing order of weight
+    sort(edges, edges + e, [](Edge a, Edge b)
+    {
+        return a.weight < b.weight;
+    });
 
-    Edge edges[20];
-
-    cout << "Enter edges (u v weight):\n";
-    for (int i = 0; i < e; i++)
-        cin >> edges[i].u >> edges[i].v >> edges[i].w;
-
+    // Initialize each vertex as its own parent
     for (int i = 0; i < n; i++)
+    {
         parent[i] = i;
+    }
 
-    sort(edges, edges + e, compare);
-
-    int total = 0, count = 0;
+    int totalCost = 0;  // Store total MST cost
+    int count = 0;      // Count selected edges
 
     cout << "Edges in Minimum Spanning Tree:\n";
 
+    // Select edges until MST contains n-1 edges
     for (int i = 0; i < e && count < n - 1; i++)
     {
-        int a = find(edges[i].u);
-        int b = find(edges[i].v);
+        int rootU = find(edges[i].u);
+        int rootV = find(edges[i].v);
 
-        if (a != b)
+        // Check whether adding the edge creates a cycle
+        if (rootU != rootV)
         {
             cout << edges[i].u << " - "
-                 << edges[i].v << " = "
-                 << edges[i].w << endl;
+                 << edges[i].v << " : "
+                 << edges[i].weight << endl;
 
-            total += edges[i].w;
-            parent[a] = b;
+            totalCost += edges[i].weight;  // Add edge weight to total cost
+            unite(rootU, rootV);           // Join the two sets
             count++;
         }
     }
 
-    cout << "Minimum cost = " << total;
+    // Display the minimum spanning tree cost
+    cout << "Minimum Cost = " << totalCost << endl;
 
     return 0;
 }
